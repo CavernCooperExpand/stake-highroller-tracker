@@ -1,0 +1,59 @@
+# Stake.com — Highroller Sport Bets
+# Public feed, no API token required.
+#
+# Endpoint: POST https://stake.com/_api/graphql
+#
+# Fields:
+#   amount              — bet size in the bet's native currency
+#   currency            — crypto symbol (btc, eth, usdt, ...)
+#   potentialMultiplier — total odds if all outcomes win
+#   user.name           — bettor's Stake username (hidden if preferenceHideBets)
+#   outcomes[].odds     — odds for each leg of the bet
+#   outcomes[].fixtureName — match name (short)
+#   fixture.tournament.category.sport — sport name + slug
+#
+# Convert to USD using Binance: https://api.binance.com/api/v3/ticker/price
+
+query GetHighrollers($limit: Int) {
+  highrollerSportBets(limit: $limit) {
+    id
+    bet {
+      ... on SportBet {
+        id
+        amount
+        currency
+        status
+        active
+        payout
+        potentialMultiplier
+        payoutMultiplier
+        createdAt
+        user {
+          name
+          preferenceHideBets
+        }
+        outcomes {
+          odds
+          fixtureName
+          outcome {
+            name
+          }
+          fixture {
+            id
+            name
+            status
+            tournament {
+              name
+              category {
+                sport {
+                  name
+                  slug
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
